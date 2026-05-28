@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Киноафиша | CineWave</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg: #f5f7fb; --card: #fff; --text: #1e293b; --text-sec: #475569; --accent: #dc2626; --border: #e2e8f0; }
+        body.dark { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --text-sec: #94a3b8; --border: #334155; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); transition: 0.2s; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        header { background: var(--card); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; flex-wrap: wrap; gap: 12px; }
+        .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #dc2626, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; }
+        .nav-links a:hover { color: var(--accent); }
+        .theme-btn { background: var(--card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 30px; cursor: pointer; font-size: 0.9rem; }
+        
+        .hero { text-align: center; padding: 60px 0 40px; }
+        .hero h1 { font-size: 2.8rem; margin-bottom: 12px; }
+        .hero p { color: var(--text-sec); max-width: 550px; margin: 0 auto 24px; }
+        .btn { background: var(--accent); color: white; border: none; padding: 10px 28px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; gap: 8px; align-items: center; }
+        .btn:hover { opacity: 0.9; transform: scale(1.02); }
+        
+        .section-title { font-size: 1.8rem; margin: 48px 0 24px; border-left: 4px solid var(--accent); padding-left: 16px; }
+        .movies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; margin-bottom: 30px; }
+        .card { background: var(--card); border-radius: 20px; overflow: hidden; border: 1px solid var(--border); transition: 0.2s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 320px; object-fit: cover; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-info { padding: 16px; }
+        .card-info h3 { font-size: 1.2rem; margin-bottom: 6px; }
+        .rating { color: #f59e0b; margin: 8px 0; font-weight: 600; }
+        
+        .form-section { background: var(--card); border-radius: 24px; padding: 32px; margin: 48px 0; border: 1px solid var(--border); }
+        .form-group { margin-bottom: 16px; }
+        input, textarea { width: 100%; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 28px; color: var(--text); font-family: inherit; }
+        textarea { border-radius: 20px; resize: vertical; }
+        .error { color: #dc2626; font-size: 0.75rem; margin-top: 4px; margin-left: 12px; display: block; }
+        button[type="submit"] { width: 100%; background: var(--accent); color: white; padding: 12px; border: none; border-radius: 40px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+        
+        footer { background: var(--card); padding: 30px 0; margin-top: 40px; border-top: 1px solid var(--border); text-align: center; }
+        .social a { color: var(--text-sec); font-size: 1.5rem; margin: 0 12px; }
+        
+        @media (max-width: 700px) { .hero h1 { font-size: 2rem; } .nav { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="nav">
+            <div class="logo">🎬 CineWave</div>
+            <div class="nav-links">
+                <a href="#">Главная</a>
+                <a href="#movies">Фильмы</a>
+                <a href="#feedback">Отзывы</a>
+                <button class="theme-btn" id="themeBtn">🌙 Тёмная</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="hero">
+            <h1>Кино & Рецензии</h1>
+            <p>Афиша, трейлеры, оценки — только лучшие новинки</p>
+            <button class="btn" id="heroBtn"><i class="fas fa-play"></i> Смотреть подборку</button>
+        </div>
+
+        <h2 class="section-title" id="movies">📽️ В прокате</h2>
+        <div class="movies-grid" id="moviesGrid"></div>
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <button class="btn" id="loadMoreBtn" style="background: #3b82f6;">➕ Показать еще</button>
+        </div>
+
+        <div class="form-section" id="feedback">
+            <h2 class="section-title" style="margin-top: 0;">✍️ Оставить отзыв</h2>
+            <form id="feedbackForm">
+                <div class="form-group">
+                    <input type="text" id="name" placeholder="Ваше имя" required>
+                    <span class="error" id="nameError"></span>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="email" placeholder="Email" required>
+                    <span class="error" id="emailError"></span>
+                </div>
+                <div class="form-group">
+                    <textarea rows="3" id="message" placeholder="Ваш отзыв о фильме..."></textarea>
+                </div>
+                <button type="submit">📩 Отправить отзыв</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <div class="social">
+            <a href="#"><i class="fab fa-telegram"></i></a>
+            <a href="#"><i class="fab fa-vk"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p style="margin-top: 16px; color: var(--text-sec);">© 2025 CineWave — киноафиша и рецензии</p>
+    </div>
+</footer>
+
+<script>
+   
+    const initialFilms = [
+        { title: "Дюна: Часть вторая", year: "2024", rating: "8.7", poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&h=700&fit=crop", desc: "Эпическая фантастика" },
+        { title: "Оппенгеймер", year: "2023", rating: "8.9", poster: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=500&h=700&fit=crop", desc: "История создателя бомбы" },
+        { title: "Барби", year: "2023", rating: "7.4", poster: "https://images.unsplash.com/photo-1518834107812-67b0b7c58434?w=500&h=700&fit=crop", desc: "Яркая комедия" },
+        { title: "Гладиатор 2", year: "2024", rating: "7.9", poster: "https://images.unsplash.com/photo-1558449028-b53a39d100fc?w=500&h=700&fit=crop", desc: "Исторический эпик" }
+    ];
+    const extraFilms = [
+        { title: "Фуриоса", year: "2024", rating: "7.8", poster: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=500&h=700&fit=crop", desc: "Приквел Безумного Макса" },
+        { title: "Наполеон", year: "2023", rating: "7.2", poster: "https://images.unsplash.com/photo-1500622944204-b135684e99fd?w=500&h=700&fit=crop", desc: "Драма Ридли Скотта" },
+        { title: "Дэдпул и Росомаха", year: "2024", rating: "8.1", poster: "https://images.unsplash.com/photo-1531259683007-016a76b2b47f?w=500&h=700&fit=crop", desc: "Безумный кроссовер" }
+    ];
+    
+    let allMovies = [...initialFilms];
+    let visibleCount = 4;
+    
+    function renderGrid() {
+        const grid = document.getElementById('moviesGrid');
+        const toShow = allMovies.slice(0, visibleCount);
+        grid.innerHTML = toShow.map(m => `
+            <div class="card">
+                <img src="${m.poster}" alt="${m.title}" onerror="this.style.background='linear-gradient(135deg, #667eea, #764ba2)'; this.src='https://placehold.co/500x700/1e293b/white?text=${encodeURIComponent(m.title)}'">
+                <div class="card-info">
+                    <h3>${m.title} (${m.year})</h3>
+                    <div class="rating">⭐ ${m.rating}</div>
+                    <p style="color: var(--text-sec); font-size: 0.85rem;">${m.desc}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    document.getElementById('loadMoreBtn').addEventListener('click', () => {
+        if (allMovies.length === initialFilms.length) {
+            allMovies.push(...extraFilms);
+        }
+        if (visibleCount < allMovies.length) {
+            visibleCount = Math.min(allMovies.length, visibleCount + 3);
+            renderGrid();
+        }
+        if (visibleCount >= allMovies.length) {
+            const btn = document.getElementById('loadMoreBtn');
+            btn.textContent = '✅ Все фильмы загружены';
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+        }
+    });
+    
+    document.getElementById('heroBtn').addEventListener('click', () => {
+        document.getElementById('movies').scrollIntoView({ behavior: 'smooth' });
+    });
+    
+    const themeBtn = document.getElementById('themeBtn');
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+        themeBtn.innerHTML = '☀️ Светлая';
+    }
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        themeBtn.innerHTML = isDark ? '☀️ Светлая' : '🌙 Тёмная';
+    });
+    
+    
+    const form = document.getElementById('feedbackForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const messageInput = document.getElementById('message');
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    
+    function validateEmail(email) {
+        return /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email);
+    }
+    
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let isValid = true;
+        nameError.textContent = '';
+        emailError.textContent = '';
+        
+        if (!nameInput.value.trim()) {
+            nameError.textContent = 'Введите имя';
+            isValid = false;
+        }
+        if (!emailInput.value.trim()) {
+            emailError.textContent = 'Введите email';
+            isValid = false;
+        } else if (!validateEmail(emailInput.value.trim())) {
+            emailError.textContent = 'Некорректный email (пример: name@domain.ru)';
+            isValid = false;
+        }
+        
+        if (isValid) {
+            console.log('📝 Новая рецензия:');
+            console.log('Имя:', nameInput.value.trim());
+            console.log('Email:', emailInput.value.trim());
+            console.log('Сообщение:', messageInput.value.trim() || '(без текста)');
+            alert('Спасибо! Ваш отзыв отправлен (данные в консоли)');
+            form.reset();
+        } else {
+            alert('Исправьте ошибки в форме');
+        }
+    });
+    
+    renderGrid();
+</script>
+</body>
+</html>
